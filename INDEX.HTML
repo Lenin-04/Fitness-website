@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPulse — Your Personal Fitness Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & ROOT ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3a;
+  --accent: #00f5a0;
+  --accent2: #ff6b35;
+  --accent3: #7c3aed;
+  --text: #e8e8f0;
+  --muted: #6b6b80;
+  --danger: #ff4757;
+  --warn: #ffa502;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===================== SCROLLBAR ===================== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+/* ===================== PAGES ===================== */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; animation: fadeIn 0.5s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===================== NAV ===================== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(10,10,15,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.nav-logo span { color: var(--accent2); }
+.nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.nav-btn:hover, .nav-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0,245,160,0.08);
+}
+
+/* ===================== HERO / INPUT PAGE ===================== */
+#page-home {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 80px 1rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 80% 20%, rgba(0,245,160,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 10% 80%, rgba(124,58,237,0.08) 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.015) 60px, rgba(255,255,255,0.015) 61px),
+    repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,0.015) 60px, rgba(255,255,255,0.015) 61px);
+}
+.hero-content { position: relative; z-index: 1; max-width: 600px; width: 100%; }
+.hero-tag {
+  display: inline-block;
+  background: rgba(0,245,160,0.12);
+  border: 1px solid rgba(0,245,160,0.3);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 4px;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: 2px;
+  margin-bottom: 1.2rem;
+}
+.hero-title .line2 { color: var(--accent); }
+.hero-sub {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+}
+
+/* Input Card */
+.input-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+}
+.input-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 1px;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.form-group input, .form-group select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+.gender-row { display: flex; gap: 0.75rem; }
+.gender-btn {
+  flex: 1;
+  padding: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 1.4rem;
+  transition: all 0.2s;
+  text-align: center;
+}
+.gender-btn span { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 1px; margin-top: 4px; color: var(--muted); }
+.gender-btn.selected { border-color: var(--accent); background: rgba(0,245,160,0.1); color: var(--text); }
+.gender-btn.selected span { color: var(--accent); }
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  color: #0a0a0f;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  margin-top: 1.2rem;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.15);
+  transform: translateX(-100%);
+  transition: transform 0.3s;
+}
+.btn-primary:hover::after { transform: translateX(0); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,245,160,0.3); }
+
+/* ===================== DASHBOARD ===================== */
+#page-dashboard { padding: 80px 0 4rem; }
+.dash-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+.dash-welcome {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+}
+.dash-welcome span { color: var(--accent); }
+.bmi-strip {
+  display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;
+}
+.bmi-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.bmi-chip b { color: var(--accent); }
+
+/* Section Tabs */
+.section-tabs {
+  display: flex; gap: 0.5rem;
+  padding: 0 2rem;
+  margin-bottom: 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.section-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  white-space: nowrap;
+  padding: 10px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a0a0f;
+  font-weight: 600;
+}
+
+.tab-content { display: none; padding: 0 2rem; animation: fadeIn 0.3s ease; }
+.tab-content.active { display: block; }
+
+/* ===================== BMI SECTION ===================== */
+.bmi-gauge-wrap {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start;
+}
+.bmi-gauge-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+}
+.bmi-big {
+  font-family: var(--font-display);
+  font-size: 6rem;
+  line-height: 1;
+  letter-spacing: 2px;
+}
+.bmi-label {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  margin-top: 0.5rem;
+  padding: 4px 12px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.bmi-bar-wrap { margin-top: 1.5rem; }
+.bmi-bar-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+.bmi-bar-track {
+  height: 12px; border-radius: 6px;
+  background: linear-gradient(to right, #00b4d8 0%, #4cc9f0 18%, #06d6a0 28%, #ffd166 55%, #ef476f 75%, #b5179e 100%);
+  position: relative;
+}
+.bmi-marker {
+  position: absolute; top: -4px; width: 20px; height: 20px;
+  background: white; border-radius: 50%;
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: translateX(-50%);
+  transition: left 0.8s cubic-bezier(.34,1.56,.64,1);
+}
+
+.bmi-info-grid {
+  display: grid; gap: 1rem;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.info-card h4 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.6rem;
+}
+.info-val {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+.info-val span { font-size: 1rem; color: var(--muted); font-family: var(--font-body); }
+
+/* ===================== EXERCISE SECTION ===================== */
+.exercise-intro {
+  background: linear-gradient(135deg, rgba(0,245,160,0.08) 0%, transparent 60%);
+  border: 1px solid rgba(0,245,160,0.2);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.exercise-intro strong { color: var(--accent); }
+.day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.day-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+.day-header {
+  padding: 1rem 1.2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.day-name { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 1px; }
+.day-tag {
+  font-family: var(--font-mono); font-size: 0.7rem;
+  padding: 3px 10px; border-radius: 4px;
+}
+.day-body { padding: 1.2rem; }
+.exercise-item {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.exercise-item:last-child { border-bottom: none; }
+.ex-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+.ex-info { flex: 1; }
+.ex-name { font-weight: 600; font-size: 0.9rem; }
+.ex-detail { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.ex-sets {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--accent2);
+  flex-shrink: 0;
+}
+
+/* ===================== PROTEIN/MEAL SECTION ===================== */
+.meal-summary {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;
+}
+.meal-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  text-align: center;
+}
+.meal-stat .val { font-family: var(--font-display); font-size: 2.2rem; color: var(--accent); }
+.meal-stat .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+
+.meal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.meal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.meal-head {
+  padding: 1rem 1.2rem;
+  display: flex; align-items: center; gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.meal-icon { font-size: 1.8rem; }
+.meal-title { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 1px; }
+.meal-time { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+.meal-body { padding: 1.2rem; }
+.meal-food-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.meal-food-item:last-child { border-bottom: none; }
+.food-name { font-size: 0.88rem; }
+.food-protein {
+  font-family: var(--font-mono); font-size: 0.78rem;
+  background: rgba(0,245,160,0.1); color: var(--accent);
+  padding: 2px 8px; border-radius: 4px;
+}
+
+/* ===================== WATER SECTION ===================== */
+.water-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.water-tracker {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+}
+.water-tracker h3 { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 1px; margin-bottom: 1.5rem; }
+.water-bottle-wrap { display: flex; justify-content: center; margin: 1rem 0; }
+.water-bottle {
+  width: 100px; height: 200px;
+  border: 3px solid #00b4d8;
+  border-radius: 8px 8px 20px 20px;
+  position: relative;
+  overflow: hidden;
+  background: rgba(0,180,216,0.05);
+}
+.water-bottle::before {
+  content: ''; position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  width: 40px; height: 14px;
+  border: 3px solid #00b4d8;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+}
+.water-fill {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(180deg, rgba(0,180,216,0.6), rgba(0,119,182,0.8));
+  transition: height 0.5s ease;
+  border-radius: 0 0 17px 17px;
+}
+.water-pct {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: var(--font-display); font-size: 1.4rem;
+  color: white; text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  z-index: 1;
+}
+.water-glasses { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1rem 0; }
+.glass-btn {
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.glass-btn.filled { border-color: #00b4d8; background: rgba(0,180,216,0.2); }
+.water-total {
+  font-family: var(--font-mono); font-size: 0.88rem; color: var(--muted);
+}
+
+.reminder-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+}
+.reminder-card h3 { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 1px; margin-bottom: 1rem; }
+.reminder-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+.reminder-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-radius: 10px;
+  font-family: var(--font-mono); font-size: 0.82rem;
+}
+.reminder-item .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--muted);
+}
+.reminder-item.active .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.reminder-item.active { border-left: 2px solid var(--accent); }
+.water-notif-banner {
+  background: rgba(0,180,216,0.1);
+  border: 1px solid rgba(0,180,216,0.3);
+  border-radius: 10px;
+  padding: 1rem;
+  font-size: 0.88rem;
+  color: #00b4d8;
+  display: none;
+}
+.water-notif-banner.show { display: block; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+
+/* ===================== PROGRESS SECTION ===================== */
+.progress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.progress-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.progress-card h4 { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 1px; margin-bottom: 1rem; }
+.streak-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+.streak-dot {
+  width: 32px; height: 32px; border-radius: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; color: var(--muted); text-align: center;
+}
+.streak-dot.done { background: rgba(0,245,160,0.2); border-color: var(--accent); }
+.streak-dot.today { background: var(--accent); color: #0a0a0f; font-weight: 700; }
+
+.goal-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.goal-label { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+.goal-label span { color: var(--muted); }
+.progress-bar-track {
+  height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s ease;
+}
+
+/* ===================== SLEEP SECTION ===================== */
+.sleep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.sleep-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.sleep-card h4 { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 1px; margin-bottom: 0.75rem; color: var(--accent3); }
+.sleep-tip { font-size: 0.88rem; line-height: 1.6; color: var(--muted); }
+.sleep-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+/* ===================== SUPPLEMENT SECTION ===================== */
+.supp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.supp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.supp-card:hover { transform: translateY(-3px); border-color: var(--accent3); }
+.supp-icon { font-size: 2.2rem; margin-bottom: 0.75rem; }
+.supp-name { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 1px; margin-bottom: 0.25rem; }
+.supp-dose { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent2); margin-bottom: 0.5rem; }
+.supp-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+/* ===================== MOTIVIATION SECTION ===================== */
+.quote-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.quote-section::before {
+  content: '"';
+  font-family: var(--font-display);
+  font-size: 15rem;
+  position: absolute;
+  top: -2rem; left: 1rem;
+  color: rgba(0,245,160,0.04);
+  line-height: 1;
+}
+.quote-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  letter-spacing: 1px;
+  line-height: 1.3;
+  position: relative; z-index: 1;
+  margin-bottom: 1rem;
+}
+.quote-author { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.quote-refresh {
+  margin-top: 1.5rem;
+  padding: 10px 24px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  transition: all 0.2s;
+}
+.quote-refresh:hover { background: rgba(0,245,160,0.1); }
+
+/* ===================== UTILITIES ===================== */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+}
+.section-title span { color: var(--accent); }
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono); font-size: 0.7rem;
+  padding: 3px 8px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.tag-green { background: rgba(0,245,160,0.12); color: var(--accent); border: 1px solid rgba(0,245,160,0.3); }
+.tag-orange { background: rgba(255,107,53,0.12); color: var(--accent2); border: 1px solid rgba(255,107,53,0.3); }
+.tag-purple { background: rgba(124,58,237,0.12); color: var(--accent3); border: 1px solid rgba(124,58,237,0.3); }
+.tag-red { background: rgba(255,71,87,0.12); color: var(--danger); border: 1px solid rgba(255,71,87,0.3); }
+.tag-warn { background: rgba(255,165,2,0.12); color: var(--warn); border: 1px solid rgba(255,165,2,0.3); }
+
+.divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .bmi-gauge-wrap { grid-template-columns: 1fr; }
+  .water-layout { grid-template-columns: 1fr; }
+  .progress-grid { grid-template-columns: 1fr; }
+  nav { padding: 0 1rem; }
+  .nav-links { gap: 4px; }
+  .nav-btn { padding: 5px 10px; font-size: 0.75rem; }
+}
+
+/* Timer widget */
+.timer-widget {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  box-shadow: var(--shadow);
+  min-width: 180px;
+  z-index: 999;
+  display: none;
+}
+.timer-widget.show { display: block; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.timer-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+.timer-display { font-family: var(--font-display); font-size: 2rem; color: #00b4d8; letter-spacing: 2px; }
+.timer-close {
+  position: absolute; top: 8px; right: 10px;
+  background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">FIT<span>PULSE</span></div>
+  <div class="nav-links" id="navLinks" style="display:none;">
+    <button class="nav-btn active" onclick="showTab('bmi')">📊 BMI</button>
+    <button class="nav-btn" onclick="showTab('exercise')">🏋️ Exercise</button>
+    <button class="nav-btn" onclick="showTab('nutrition')">🥗 Nutrition</button>
+    <button class="nav-btn" onclick="showTab('water')">💧 Water</button>
+    <button class="nav-btn" onclick="showTab('progress')">📈 Progress</button>
+    <button class="nav-btn" onclick="showTab('sleep')">😴 Sleep</button>
+    <button class="nav-btn" onclick="showTab('supplements')">💊 Supplements</button>
+    <button class="nav-btn" onclick="showTab('motivation')">🔥 Motivation</button>
+  </div>
+</nav>
+
+<!-- ===================== PAGE: HOME ===================== -->
+<div class="page active" id="page-home">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">YOUR PERSONAL FITNESS OS</div>
+    <h1 class="hero-title">
+      TRAIN<br>
+      <span class="line2">SMARTER.</span>
+    </h1>
+    <p class="hero-sub">Enter your details to unlock a fully personalized fitness plan — workouts, meals, hydration, sleep & more.</p>
+
+    <div class="input-card">
+      <h3>LET'S BUILD YOUR PLAN</h3>
+      <div class="form-grid">
+        <!-- Gender -->
+        <div class="form-group full">
+          <label>Gender</label>
+          <div class="gender-row">
+            <button class="gender-btn" id="gm" onclick="selectGender('male')">♂️<span>MALE</span></button>
+            <button class="gender-btn" id="gf" onclick="selectGender('female')">♀️<span>FEMALE</span></button>
+            <button class="gender-btn" id="go" onclick="selectGender('other')">⚧<span>OTHER</span></button>
+          </div>
+        </div>
+        <!-- Age -->
+        <div class="form-group">
+          <label>Age (years)</label>
+          <input type="number" id="inp-age" placeholder="e.g. 25" min="10" max="100">
+        </div>
+        <!-- Weight -->
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" id="inp-weight" placeholder="e.g. 70" min="20" max="300">
+        </div>
+        <!-- Height -->
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" id="inp-height" placeholder="e.g. 170" min="100" max="250">
+        </div>
+        <!-- Goal -->
+        <div class="form-group">
+          <label>Fitness Goal</label>
+          <select id="inp-goal">
+            <option value="lose">Weight Loss</option>
+            <option value="maintain">Maintain Weight</option>
+            <option value="gain">Muscle Gain</option>
+            <option value="endurance">Build Endurance</option>
+          </select>
+        </div>
+        <!-- Activity -->
+        <div class="form-group">
+          <label>Activity Level</label>
+          <select id="inp-activity">
+            <option value="sedentary">Sedentary</option>
+            <option value="light">Lightly Active</option>
+            <option value="moderate" selected>Moderately Active</option>
+            <option value="active">Very Active</option>
+            <option value="extra">Extra Active</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="generatePlan()">⚡ GENERATE MY PLAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAGE: DASHBOARD ===================== -->
+<div class="page" id="page-dashboard">
+  <div class="dash-header">
+    <div class="dash-welcome">WELCOME BACK, <span id="greet-name">ATHLETE</span> 👊</div>
+    <div class="bmi-strip" id="bmiStrip"></div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab('bmi')">📊 BMI Analysis</button>
+    <button class="tab-btn" onclick="showTab('exercise')">🏋️ Exercise Plan</button>
+    <button class="tab-btn" onclick="showTab('nutrition')">🥗 Nutrition & Protein</button>
+    <button class="tab-btn" onclick="showTab('water')">💧 Water Tracker</button>
+    <button class="tab-btn" onclick="showTab('progress')">📈 Progress</button>
+    <button class="tab-btn" onclick="showTab('sleep')">😴 Sleep Guide</button>
+    <button class="tab-btn" onclick="showTab('supplements')">💊 Supplements</button>
+    <button class="tab-btn" onclick="showTab('motivation')">🔥 Motivation</button>
+  </div>
+
+  <!-- BMI Tab -->
+  <div class="tab-content active" id="tab-bmi">
+    <div class="section-title">BMI <span>ANALYSIS</span></div>
+    <div class="bmi-gauge-wrap">
+      <div class="bmi-gauge-card">
+        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);letter-spacing:1px;margin-bottom:0.25rem;">YOUR BMI</div>
+        <div class="bmi-big" id="bmiValue">--</div>
+        <div class="bmi-label" id="bmiLabel">--</div>
+        <div class="bmi-bar-wrap">
+          <div class="bmi-bar-labels">
+            <span>Under</span><span>Normal</span><span>Over</span><span>Obese</span>
+          </div>
+          <div class="bmi-bar-track">
+            <div class="bmi-marker" id="bmiMarker" style="left:0%"></div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;font-size:0.85rem;color:var(--muted);line-height:1.6;" id="bmiAdvice"></div>
+      </div>
+      <div class="bmi-info-grid">
+        <div class="info-card">
+          <h4>Ideal Weight Range</h4>
+          <div class="info-val" id="idealWeight">-- <span>kg</span></div>
+        </div>
+        <div class="info-card">
+          <h4>Daily Calories (TDEE)</h4>
+          <div class="info-val" id="tdeeVal">-- <span>kcal</span></div>
+        </div>
+        <div class="info-card">
+          <h4>Target Calories</h4>
+          <div class="info-val" id="targetCal">-- <span>kcal</span></div>
+        </div>
+        <div class="info-card">
+          <h4>Daily Protein Goal</h4>
+          <div class="info-val" id="proteinGoal">-- <span>g</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise Tab -->
+  <div class="tab-content" id="tab-exercise">
+    <div class="section-title">WEEKLY <span>EXERCISE PLAN</span></div>
+    <div class="exercise-intro" id="exerciseIntro"></div>
+    <div class="day-grid" id="dayGrid"></div>
+  </div>
+
+  <!-- Nutrition Tab -->
+  <div class="tab-content" id="tab-nutrition">
+    <div class="section-title">NUTRITION & <span>PROTEIN GUIDE</span></div>
+    <div class="meal-summary" id="mealSummary"></div>
+    <div class="meal-grid" id="mealGrid"></div>
+  </div>
+
+  <!-- Water Tab -->
+  <div class="tab-content" id="tab-water">
+    <div class="section-title">HYDRATION <span>TRACKER</span></div>
+    <div class="water-layout">
+      <div class="water-tracker">
+        <h3>DAILY WATER INTAKE</h3>
+        <div class="water-bottle-wrap">
+          <div class="water-bottle">
+            <div class="water-fill" id="waterFill" style="height:0%"></div>
+            <div class="water-pct" id="waterPct">0%</div>
+          </div>
+        </div>
+        <div class="water-glasses" id="waterGlasses"></div>
+        <div class="water-total" id="waterTotal">0 / 0 ml consumed</div>
+        <button class="btn-primary" style="margin-top:1rem;" onclick="resetWater()">🔄 RESET DAY</button>
+        <div class="water-notif-banner" id="waterBanner">⏰ Time to drink water! Stay hydrated! 💧</div>
+      </div>
+      <div class="reminder-card">
+        <h3>⏰ REMINDER SCHEDULE</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">Your personalized water reminders throughout the day:</p>
+        <ul class="reminder-list" id="reminderList"></ul>
+        <button class="btn-primary" onclick="startReminders()" style="background:var(--accent3);color:white;font-size:1rem;">🔔 START REMINDERS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Tab -->
+  <div class="tab-content" id="tab-progress">
+    <div class="section-title">YOUR <span>PROGRESS</span></div>
+    <div class="progress-grid">
+      <div class="progress-card">
+        <h4>🔥 WEEKLY STREAK</h4>
+        <div class="streak-row" id="streakRow"></div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">Mark today as done to keep your streak!</p>
+        <button class="btn-primary" style="margin-top:1rem;font-size:1rem;" onclick="markToday()">✅ MARK TODAY DONE</button>
+      </div>
+      <div class="progress-card">
+        <h4>🎯 WEEKLY GOALS</h4>
+        <ul class="goal-list" id="goalList"></ul>
+      </div>
+      <div class="progress-card">
+        <h4>📏 BODY MEASUREMENTS</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:0.5rem;" id="bodyMeasures"></div>
+      </div>
+      <div class="progress-card">
+        <h4>💡 WEEKLY TIPS</h4>
+        <div id="weeklyTips" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Tab -->
+  <div class="tab-content" id="tab-sleep">
+    <div class="section-title">SLEEP <span>OPTIMIZATION</span></div>
+    <div style="background:linear-gradient(135deg,rgba(124,58,237,0.1),transparent);border:1px solid rgba(124,58,237,0.2);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem;font-size:0.95rem;line-height:1.7;color:var(--muted);">
+      <strong style="color:var(--accent3);">Sleep is when your body actually grows and recovers.</strong> Poor sleep negates your workouts. Here's your personalized sleep guide based on your age and activity level.
+    </div>
+    <div class="sleep-grid" id="sleepGrid"></div>
+  </div>
+
+  <!-- Supplements Tab -->
+  <div class="tab-content" id="tab-supplements">
+    <div class="section-title">SUPPLEMENT <span>GUIDE</span></div>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem;">Based on your goal and profile. Always consult a healthcare professional before starting supplements.</p>
+    <div class="supp-grid" id="suppGrid"></div>
+  </div>
+
+  <!-- Motivation Tab -->
+  <div class="tab-content" id="tab-motivation">
+    <div class="section-title">DAILY <span>MOTIVATION</span></div>
+    <div class="quote-section">
+      <div class="quote-text" id="quoteText">"The only bad workout is the one that didn't happen."</div>
+      <div class="quote-author" id="quoteAuthor">— Unknown</div>
+      <button class="quote-refresh" onclick="newQuote()">↻ New Quote</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;" id="motivCards"></div>
+  </div>
+</div>
+
+<!-- Water Timer Widget -->
+<div class="timer-widget" id="timerWidget">
+  <button class="timer-close" onclick="document.getElementById('timerWidget').classList.remove('show')">✕</button>
+  <div class="timer-label">💧 NEXT WATER BREAK</div>
+  <div class="timer-display" id="timerDisplay">30:00</div>
+</div>
+
+<script>
+// ===================== STATE =====================
+let userData = {};
+let waterGlasses = 0;
+let targetGlasses = 8;
+let timerInterval = null;
+let reminderInterval = null;
+let timerSeconds = 0;
+let streakData = JSON.parse(localStorage.getItem('fitStreak') || '{}');
+let selectedGender = '';
+
+const quotes = [
+  { text: "The only bad workout is the one that didn't happen.", author: "Unknown" },
+  { text: "Take care of your body. It's the only place you have to live.", author: "Jim Rohn" },
+  { text: "The groundwork for all happiness is good health.", author: "Leigh Hunt" },
+  { text: "Fitness is not about being better than someone else. It's about being better than you used to be.", author: "Khloe Kardashian" },
+  { text: "Your body can stand almost anything. It's your mind you have to convince.", author: "Unknown" },
+  { text: "Success usually comes to those who are too busy to be looking for it.", author: "Henry David Thoreau" },
+  { text: "If it doesn't challenge you, it doesn't change you.", author: "Fred DeVito" },
+  { text: "The pain you feel today will be the strength you feel tomorrow.", author: "Arnold Schwarzenegger" },
+  { text: "Don't stop when you're tired. Stop when you're done.", author: "Unknown" },
+  { text: "Train insane or remain the same.", author: "Unknown" },
+];
+let quoteIndex = 0;
+
+// ===================== GENDER SELECT =====================
+function selectGender(g) {
+  selectedGender = g;
+  ['male','female','other'].forEach(x => document.getElementById('g'+x[0]).classList.remove('selected'));
+  document.getElementById('g'+g[0]).classList.add('selected');
+}
+
+// ===================== GENERATE PLAN =====================
+function generatePlan() {
+  const age = parseInt(document.getElementById('inp-age').value);
+  const weight = parseFloat(document.getElementById('inp-weight').value);
+  const height = parseFloat(document.getElementById('inp-height').value);
+  const goal = document.getElementById('inp-goal').value;
+  const activity = document.getElementById('inp-activity').value;
+
+  if (!selectedGender || !age || !weight || !height) {
+    alert('Please fill in all fields and select a gender!');
+    return;
+  }
+
+  userData = { gender: selectedGender, age, weight, height, goal, activity };
+
+  // BMI
+  const bmi = weight / ((height / 100) ** 2);
+  userData.bmi = bmi.toFixed(1);
+
+  // BMR (Mifflin-St Jeor)
+  let bmr;
+  if (selectedGender === 'male') {
+    bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+  } else {
+    bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+  }
+  const actMap = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, extra: 1.9 };
+  const tdee = bmr * actMap[activity];
+  userData.bmr = Math.round(bmr);
+  userData.tdee = Math.round(tdee);
+
+  let targetCal = tdee;
+  if (goal === 'lose') targetCal = tdee - 500;
+  else if (goal === 'gain') targetCal = tdee + 300;
+  userData.targetCal = Math.round(targetCal);
+
+  // Protein (1.6-2.2g per kg for active, ~0.8g for sedentary)
+  const proteinFactor = goal === 'gain' ? 2.2 : goal === 'lose' ? 1.8 : 1.6;
+  userData.protein = Math.round(weight * proteinFactor);
+
+  // Water (35ml per kg + activity bonus)
+  const actWaterBonus = { sedentary: 0, light: 200, moderate: 400, active: 600, extra: 800 };
+  userData.waterMl = Math.round(weight * 35 + actWaterBonus[activity]);
+  targetGlasses = Math.ceil(userData.waterMl / 250);
+  userData.targetGlasses = targetGlasses;
+
+  // Ideal weight
+  const idealMin = Math.round(18.5 * ((height / 100) ** 2));
+  const idealMax = Math.round(24.9 * ((height / 100) ** 2));
+  userData.idealRange = `${idealMin}–${idealMax}`;
+
+  // Switch pages
+  document.getElementById('page-home').classList.remove('active');
+  document.getElementById('page-dashboard').classList.add('active');
+  document.getElementById('navLinks').style.display = 'flex';
+
+  populateDashboard();
+  showTab('bmi');
+}
+
+// ===================== POPULATE DASHBOARD =====================
+function populateDashboard() {
+  const { bmi, tdee, targetCal, protein, waterMl, idealRange, gender, age, weight, goal } = userData;
+
+  // Greet
+  document.getElementById('greet-name').textContent = gender.toUpperCase();
+
+  // Strip
+  document.getElementById('bmiStrip').innerHTML = `
+    <div class="bmi-chip">BMI: <b>${bmi}</b></div>
+    <div class="bmi-chip">TDEE: <b>${tdee} kcal</b></div>
+    <div class="bmi-chip">Protein: <b>${protein}g/day</b></div>
+    <div class="bmi-chip">Water: <b>${waterMl}ml/day</b></div>
+    <div class="bmi-chip">Goal: <b>${goal.toUpperCase()}</b></div>
+  `;
+
+  populateBMI();
+  populateExercise();
+  populateNutrition();
+  populateWater();
+  populateProgress();
+  populateSleep();
+  populateSupplements();
+  populateMotivation();
+}
+
+// ===================== BMI =====================
+function populateBMI() {
+  const bmi = parseFloat(userData.bmi);
+  document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+
+  let label, color, advice, pct;
+  if (bmi < 18.5) { label = 'UNDERWEIGHT'; color = '#00b4d8'; pct = (bmi / 18.5) * 18; advice = 'You are underweight. Focus on calorie surplus and strength training to build healthy muscle mass.'; }
+  else if (bmi < 25) { label = 'HEALTHY WEIGHT'; color = '#06d6a0'; pct = 18 + ((bmi - 18.5) / 6.5) * 22; advice = 'Great! You are in the healthy BMI range. Focus on maintaining your weight and building fitness.'; }
+  else if (bmi < 30) { label = 'OVERWEIGHT'; color = '#ffd166'; pct = 40 + ((bmi - 25) / 5) * 22; advice = 'You are slightly overweight. A calorie deficit with regular cardio and strength training will help.'; }
+  else if (bmi < 35) { label = 'OBESE CLASS I'; color = '#ef476f'; pct = 62 + ((bmi - 30) / 5) * 18; advice = 'Focus on sustainable weight loss through diet and low-impact exercise like walking, swimming, cycling.'; }
+  else { label = 'OBESE CLASS II+'; color = '#b5179e'; pct = 80 + Math.min(((bmi - 35) / 10) * 18, 18); advice = 'Please consult a healthcare professional. Start with low-impact activities and focus on nutrition.'; }
+
+  pct = Math.min(Math.max(pct, 2), 98);
+  const el = document.getElementById('bmiLabel');
+  el.textContent = label; el.style.background = color + '22'; el.style.color = color; el.style.border = '1px solid ' + color + '55';
+  document.getElementById('bmiMarker').style.left = pct + '%';
+  document.getElementById('bmiAdvice').textContent = advice;
+  document.getElementById('idealWeight').innerHTML = `${userData.idealRange} <span>kg</span>`;
+  document.getElementById('tdeeVal').innerHTML = `${userData.tdee} <span>kcal</span>`;
+  document.getElementById('targetCal').innerHTML = `${userData.targetCal} <span>kcal</span>`;
+  document.getElementById('proteinGoal').innerHTML = `${userData.protein} <span>g</span>`;
+}
+
+// ===================== EXERCISE =====================
+function populateExercise() {
+  const { goal, activity, age, gender } = userData;
+  const isHigh = activity === 'active' || activity === 'extra';
+  const isLow = activity === 'sedentary';
+  const isOld = age > 50;
+
+  const intro = {
+    lose: `Your goal is <strong>Weight Loss</strong>. We've combined cardio bursts with strength training to maximize fat burning while preserving muscle. Aim for 5 sessions/week.`,
+    maintain: `Your goal is to <strong>Maintain Weight</strong>. A balanced mix of strength and cardio keeps your body composition steady.`,
+    gain: `Your goal is <strong>Muscle Gain</strong>. Progressive overload strength training 4–5 days/week with adequate rest days for muscle repair.`,
+    endurance: `Your goal is to <strong>Build Endurance</strong>. Cardio, HIIT, and functional training will increase your stamina and aerobic capacity.`,
+  };
+  document.getElementById('exerciseIntro').innerHTML = intro[goal] + ` <br><br>Rest is equally important — take at least 1–2 rest/active recovery days per week.`;
+
+  const plans = {
+    lose: [
+      { day: 'MONDAY', type: 'Cardio + Core', tag: 'tag-orange', exercises: [
+        { icon: '🏃', name: 'Brisk Walk / Jog', detail: 'Warm-up for the day', sets: '20 min' },
+        { icon: '🔥', name: 'HIIT Intervals', detail: '30s sprint / 30s walk', sets: '10 rounds' },
+        { icon: '🧘', name: 'Plank Hold', detail: 'Core stability', sets: '3×45s' },
+        { icon: '💪', name: 'Bicycle Crunches', detail: 'Obliques & abs', sets: '3×20' },
+      ]},
+      { day: 'TUESDAY', type: 'Upper Body', tag: 'tag-green', exercises: [
+        { icon: '🤸', name: 'Push-ups', detail: 'Chest, shoulders, triceps', sets: '4×15' },
+        { icon: '🏋️', name: 'Dumbbell Rows', detail: 'Back & biceps', sets: '3×12' },
+        { icon: '💪', name: 'Shoulder Press', detail: 'Deltoids', sets: '3×12' },
+        { icon: '🔄', name: 'Tricep Dips', detail: 'Chair dips', sets: '3×15' },
+      ]},
+      { day: 'WEDNESDAY', type: 'Active Recovery', tag: 'tag-purple', exercises: [
+        { icon: '🚴', name: 'Light Cycling / Walk', detail: 'Low intensity', sets: '30 min' },
+        { icon: '🧘', name: 'Yoga / Stretching', detail: 'Full body flexibility', sets: '20 min' },
+        { icon: '🫁', name: 'Deep Breathing', detail: 'Diaphragmatic breathing', sets: '5 min' },
+      ]},
+      { day: 'THURSDAY', type: 'Lower Body', tag: 'tag-orange', exercises: [
+        { icon: '🦵', name: 'Squats', detail: 'Quads, glutes, hamstrings', sets: '4×15' },
+        { icon: '🏃', name: 'Lunges', detail: 'Balance & leg strength', sets: '3×12 each' },
+        { icon: '🍑', name: 'Glute Bridges', detail: 'Glutes & lower back', sets: '3×15' },
+        { icon: '🦶', name: 'Calf Raises', detail: 'Standing on step', sets: '3×20' },
+      ]},
+      { day: 'FRIDAY', type: 'Cardio + HIIT', tag: 'tag-red', exercises: [
+        { icon: '⭐', name: 'Jumping Jacks', detail: 'Full body warm-up', sets: '3×30' },
+        { icon: '🔥', name: 'Burpees', detail: 'Full body fat burn', sets: '3×10' },
+        { icon: '🏃', name: 'High Knees', detail: 'Cardio + core', sets: '3×30s' },
+        { icon: '🤸', name: 'Mountain Climbers', detail: 'Cardio + shoulders', sets: '3×20' },
+      ]},
+      { day: 'SATURDAY', type: 'Full Body', tag: 'tag-green', exercises: [
+        { icon: '🏋️', name: 'Deadlifts (light)', detail: 'Full posterior chain', sets: '3×10' },
+        { icon: '🤸', name: 'Push-ups', detail: 'Chest & shoulders', sets: '3×15' },
+        { icon: '🦵', name: 'Jump Squats', detail: 'Explosive legs', sets: '3×12' },
+        { icon: '💪', name: 'Plank to Row', detail: 'Core & back', sets: '3×10' },
+      ]},
+      { day: 'SUNDAY', type: 'Rest Day', tag: 'tag-purple', exercises: [
+        { icon: '😴', name: 'Complete Rest', detail: 'Allow muscle recovery', sets: '—' },
+        { icon: '🧘', name: 'Light Stretching', detail: 'Optional 10 min', sets: 'Optional' },
+        { icon: '🥗', name: 'Meal Prep', detail: 'Prepare healthy meals for the week', sets: '—' },
+      ]},
+    ],
+    gain: [
+      { day: 'MONDAY', type: 'Chest & Triceps', tag: 'tag-green', exercises: [
+        { icon: '🏋️', name: 'Bench Press', detail: 'Compound chest builder', sets: '4×8' },
+        { icon: '🤸', name: 'Incline Push-ups', detail: 'Upper chest focus', sets: '3×12' },
+        { icon: '💪', name: 'Tricep Overhead Extension', detail: 'Long head triceps', sets: '3×12' },
+        { icon: '🔄', name: 'Chest Flyes', detail: 'Chest isolation', sets: '3×12' },
+      ]},
+      { day: 'TUESDAY', type: 'Back & Biceps', tag: 'tag-orange', exercises: [
+        { icon: '🏋️', name: 'Pull-ups / Lat Pulldown', detail: 'Wide back builder', sets: '4×8' },
+        { icon: '💪', name: 'Barbell Rows', detail: 'Thickness in back', sets: '4×8' },
+        { icon: '🔄', name: 'Bicep Curls', detail: 'Peak bicep', sets: '3×12' },
+        { icon: '🏋️', name: 'Hammer Curls', detail: 'Brachialis & forearms', sets: '3×12' },
+      ]},
+      { day: 'WEDNESDAY', type: 'Legs', tag: 'tag-red', exercises: [
+        { icon: '🦵', name: 'Barbell Squats', detail: 'King of all lifts', sets: '4×8' },
+        { icon: '🏃', name: 'Romanian Deadlifts', detail: 'Hamstrings & glutes', sets: '3×10' },
+        { icon: '🍑', name: 'Leg Press', detail: 'Quad dominant', sets: '3×12' },
+        { icon: '🦶', name: 'Seated Calf Raises', detail: 'Soleus focus', sets: '4×15' },
+      ]},
+      { day: 'THURSDAY', type: 'Shoulders', tag: 'tag-purple', exercises: [
+        { icon: '🏋️', name: 'Overhead Press', detail: 'Compound shoulder strength', sets: '4×8' },
+        { icon: '💪', name: 'Lateral Raises', detail: 'Side deltoid width', sets: '3×15' },
+        { icon: '🔄', name: 'Face Pulls', detail: 'Rear delts & rotator cuff', sets: '3×15' },
+        { icon: '🤸', name: 'Arnold Press', detail: 'Full deltoid', sets: '3×10' },
+      ]},
+      { day: 'FRIDAY', type: 'Full Body Power', tag: 'tag-orange', exercises: [
+        { icon: '🏋️', name: 'Deadlifts', detail: 'Maximum posterior chain', sets: '4×5' },
+        { icon: '🦵', name: 'Front Squats', detail: 'Quad & core intensive', sets: '3×8' },
+        { icon: '💪', name: 'Dips (weighted)', detail: 'Triceps & chest', sets: '3×8' },
+        { icon: '🤸', name: 'Pull-ups (weighted)', detail: 'Back & biceps', sets: '3×8' },
+      ]},
+      { day: 'SATURDAY', type: 'Arms & Core', tag: 'tag-green', exercises: [
+        { icon: '💪', name: 'Superset: Curls + Dips', detail: 'Biceps & triceps', sets: '4×10' },
+        { icon: '🧘', name: 'Ab Wheel / Plank', detail: 'Core stability', sets: '3×30s' },
+        { icon: '🔥', name: 'Dragon Flag', detail: 'Advanced core', sets: '3×8' },
+      ]},
+      { day: 'SUNDAY', type: 'Rest & Recovery', tag: 'tag-purple', exercises: [
+        { icon: '😴', name: 'Complete Rest', detail: 'Muscles grow during rest', sets: '—' },
+        { icon: '🧘', name: 'Foam Rolling', detail: 'Myofascial release', sets: '15 min' },
+        { icon: '🥗', name: 'High Protein Meals', detail: 'Fuel for next week', sets: '—' },
+      ]},
+    ],
+  };
+
+  const plan = plans[goal] || plans.lose;
+  const grid = document.getElementById('dayGrid');
+  grid.innerHTML = plan.map(day => `
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-name">${day.day}</div>
+        <span class="tag ${day.tag}">${day.type}</span>
+      </div>
+      <div class="day-body">
+        ${day.exercises.map(ex => `
+          <div class="exercise-item">
+            <div class="ex-icon">${ex.icon}</div>
+            <div class="ex-info">
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-detail">${ex.detail}</div>
+            </div>
+            <div class="ex-sets">${ex.sets}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== NUTRITION =====================
+function populateNutrition() {
+  const { protein, targetCal, weight, goal } = userData;
+  const carbs = Math.round((targetCal * 0.45) / 4);
+  const fats = Math.round((targetCal * 0.25) / 9);
+
+  document.getElementById('mealSummary').innerHTML = `
+    <div class="meal-stat"><div class="val">${targetCal}</div><div class="lbl">Total Calories</div></div>
+    <div class="meal-stat"><div class="val">${protein}g</div><div class="lbl">Protein</div></div>
+    <div class="meal-stat"><div class="val">${carbs}g</div><div class="lbl">Carbohydrates</div></div>
+    <div class="meal-stat"><div class="val">${fats}g</div><div class="lbl">Fats</div></div>
+    <div class="meal-stat"><div class="val">5×</div><div class="lbl">Meals / Day</div></div>
+  `;
+
+  const meals = [
+    { icon: '🌅', title: 'BREAKFAST', time: '7:00 AM', foods: [
+      { name: 'Greek Yogurt (200g)', protein: '20g' },
+      { name: 'Oats with Banana', protein: '8g' },
+      { name: 'Boiled Eggs (2)', protein: '12g' },
+      { name: 'Almonds (handful)', protein: '6g' },
+    ]},
+    { icon: '🍎', title: 'MID MORNING SNACK', time: '10:30 AM', foods: [
+      { name: 'Protein Bar / Shake', protein: '20g' },
+      { name: 'Apple + Peanut Butter', protein: '7g' },
+    ]},
+    { icon: '☀️', title: 'LUNCH', time: '1:00 PM', foods: [
+      { name: 'Grilled Chicken (150g)', protein: '38g' },
+      { name: 'Brown Rice (1 cup)', protein: '5g' },
+      { name: 'Mixed Vegetables', protein: '4g' },
+      { name: 'Lentil Soup (bowl)', protein: '12g' },
+    ]},
+    { icon: '🌇', title: 'EVENING SNACK', time: '4:30 PM', foods: [
+      { name: 'Paneer / Tofu (100g)', protein: '18g' },
+      { name: 'Sprouts Salad', protein: '8g' },
+    ]},
+    { icon: '🌙', title: 'DINNER', time: '7:30 PM', foods: [
+      { name: 'Salmon / Fish (150g)', protein: '34g' },
+      { name: 'Quinoa / Dal (1 cup)', protein: '9g' },
+      { name: 'Leafy Greens Salad', protein: '3g' },
+      { name: 'Low-fat Milk (1 glass)', protein: '8g' },
+    ]},
+  ];
+
+  document.getElementById('mealGrid').innerHTML = meals.map(m => `
+    <div class="meal-card">
+      <div class="meal-head">
+        <div class="meal-icon">${m.icon}</div>
+        <div>
+          <div class="meal-title">${m.title}</div>
+          <div class="meal-time">⏰ ${m.time}</div>
+        </div>
+      </div>
+      <div class="meal-body">
+        ${m.foods.map(f => `
+          <div class="meal-food-item">
+            <span class="food-name">${f.name}</span>
+            <span class="food-protein">${f.protein}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== WATER =====================
+function populateWater() {
+  const { waterMl } = userData;
+  targetGlasses = Math.ceil(waterMl / 250);
+  waterGlasses = 0;
+  renderWaterGlasses();
+
+  // Reminder times
+  const times = ['7:00 AM','8:30 AM','10:00 AM','11:30 AM','1:00 PM','2:30 PM','4:00 PM','5:30 PM','7:00 PM','8:30 PM'];
+  document.getElementById('reminderList').innerHTML = times.slice(0, Math.min(targetGlasses, 10)).map((t, i) => `
+    <li class="reminder-item" id="rem-${i}">
+      <div class="dot"></div>
+      <span>${t} — Drink 250ml water 💧</span>
+    </li>
+  `).join('');
+}
+
+function renderWaterGlasses() {
+  const { waterMl } = userData;
+  const pct = Math.round((waterGlasses / targetGlasses) * 100);
+  document.getElementById('waterFill').style.height = pct + '%';
+  document.getElementById('waterPct').textContent = pct + '%';
+  document.getElementById('waterTotal').textContent = `${waterGlasses * 250} / ${waterMl} ml consumed`;
+
+  let html = '';
+  for (let i = 0; i < targetGlasses; i++) {
+    html += `<button class="glass-btn ${i < waterGlasses ? 'filled' : ''}" onclick="addGlass(${i})" title="Glass ${i+1}">💧</button>`;
+  }
+  document.getElementById('waterGlasses').innerHTML = html;
+}
+
+function addGlass(i) {
+  waterGlasses = i + 1;
+  renderWaterGlasses();
+}
+function resetWater() { waterGlasses = 0; renderWaterGlasses(); }
+
+function startReminders() {
+  let secs = 30 * 60; // 30 min
+  timerSeconds = secs;
+  document.getElementById('timerWidget').classList.add('show');
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    const m = Math.floor(timerSeconds / 60), s = timerSeconds % 60;
+    document.getElementById('timerDisplay').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (timerSeconds <= 0) {
+      timerSeconds = 30 * 60;
+      document.getElementById('waterBanner').classList.add('show');
+      setTimeout(() => document.getElementById('waterBanner').classList.remove('show'), 5000);
+    }
+  }, 1000);
+}
+
+// ===================== PROGRESS =====================
+function populateProgress() {
+  // Streak
+  const days = ['M','T','W','T','F','S','S'];
+  const today = new Date().getDay();
+  let html = '';
+  days.forEach((d, i) => {
+    const iToday = i === (today === 0 ? 6 : today - 1);
+    const done = streakData[i];
+    html += `<div class="streak-dot ${done ? 'done' : ''} ${iToday ? 'today' : ''}">${d}</div>`;
+  });
+  document.getElementById('streakRow').innerHTML = html;
+
+  // Goals
+  const goals = [
+    { label: 'Workouts Completed', val: 3, max: 5 },
+    { label: 'Protein Goal Hit', val: 70, max: 100 },
+    { label: 'Water Intake', val: waterGlasses, max: targetGlasses },
+    { label: 'Sleep Hours Avg', val: 6.5, max: 8 },
+  ];
+  document.getElementById('goalList').innerHTML = goals.map(g => `
+    <li class="goal-item">
+      <div class="goal-label"><span>${g.label}</span><span>${g.val}/${g.max}</span></div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${Math.round(g.val/g.max*100)}%"></div></div>
+    </li>
+  `).join('');
+
+  // Body measures
+  const { weight, height } = userData;
+  const bmi = parseFloat(userData.bmi);
+  document.getElementById('bodyMeasures').innerHTML = [
+    ['Weight', weight + ' kg'], ['Height', height + ' cm'],
+    ['BMI', bmi], ['Ideal Range', userData.idealRange + ' kg'],
+  ].map(([k, v]) => `
+    <div style="background:var(--surface2);border-radius:10px;padding:12px;">
+      <div style="font-size:0.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">${k}</div>
+      <div style="font-family:var(--font-display);font-size:1.4rem;color:var(--accent);margin-top:4px;">${v}</div>
+    </div>
+  `).join('');
+
+  // Tips
+  const tips = [
+    '🏃 Add 5-min warm-up before every session',
+    '🥗 Eat protein within 30 min after workout',
+    '💤 Get 7-9 hours of sleep for muscle recovery',
+    '📏 Track measurements every 2 weeks',
+    '🧘 Dedicate one day to full mobility work',
+  ];
+  document.getElementById('weeklyTips').innerHTML = tips.map(t =>
+    `<div style="background:var(--surface2);border-radius:8px;padding:10px 14px;font-size:0.85rem;">${t}</div>`
+  ).join('');
+}
+
+function markToday() {
+  const today = new Date().getDay();
+  const idx = today === 0 ? 6 : today - 1;
+  streakData[idx] = true;
+  localStorage.setItem('fitStreak', JSON.stringify(streakData));
+  populateProgress();
+}
+
+// ===================== SLEEP =====================
+function populateSleep() {
+  const { age } = userData;
+  const recommended = age < 18 ? '8-10 hrs' : age < 65 ? '7-9 hrs' : '7-8 hrs';
+  const tips = [
+    { icon: '🌙', title: 'RECOMMENDED SLEEP', tip: `For your age (${age}), aim for <strong style="color:var(--accent3)">${recommended}</strong> of quality sleep per night. Consistent sleep times matter as much as duration.` },
+    { icon: '📵', title: 'SCREEN-FREE WIND DOWN', tip: 'Avoid screens 1 hour before bed. Blue light suppresses melatonin, making it harder to fall asleep and reducing sleep quality.' },
+    { icon: '🌡️', title: 'OPTIMIZE YOUR ROOM', tip: 'Keep bedroom temperature between 18–20°C (65–68°F). Cool rooms promote deeper sleep and faster recovery.' },
+    { icon: '⏰', title: 'CONSISTENT SCHEDULE', tip: 'Sleep and wake at the same time every day — even weekends. This syncs your circadian rhythm for better energy and recovery.' },
+    { icon: '🧘', title: 'PRE-SLEEP ROUTINE', tip: 'Try 10 minutes of light stretching or meditation before bed. This reduces cortisol and signals your nervous system to shift into recovery mode.' },
+    { icon: '🍵', title: 'NUTRITION FOR SLEEP', tip: 'Avoid caffeine after 2 PM. A small snack of slow casein protein (cottage cheese, milk) before bed supports overnight muscle protein synthesis.' },
+    { icon: '💪', title: 'SLEEP & MUSCLE GROWTH', tip: 'Growth hormone is released in the deepest stages of sleep. Shortchanging sleep directly reduces muscle gain and fat loss effectiveness.' },
+    { icon: '📊', title: 'TRACK SLEEP QUALITY', tip: 'Use a sleep tracking app (Apple Watch, Fitbit, or Oura Ring) to monitor sleep stages. Aim for 20–25% deep sleep per night.' },
+  ];
+  document.getElementById('sleepGrid').innerHTML = tips.map(t => `
+    <div class="sleep-card">
+      <div class="sleep-icon">${t.icon}</div>
+      <h4>${t.title}</h4>
+      <p class="sleep-tip">${t.tip}</p>
+    </div>
+  `).join('');
+}
+
+// ===================== SUPPLEMENTS =====================
+function populateSupplements() {
+  const { goal } = userData;
+  const baseSupps = [
+    { icon: '🥛', name: 'WHEY PROTEIN', dose: '25–30g post-workout', desc: 'Fast-digesting protein that delivers amino acids quickly to muscles. Essential for recovery and muscle synthesis.' },
+    { icon: '🔵', name: 'CREATINE', dose: '3–5g daily', desc: 'Most studied supplement for strength and power. Increases ATP regeneration, improving performance in short intense bursts.' },
+    { icon: '🌊', name: 'OMEGA-3', dose: '2–3g daily with food', desc: 'Reduces inflammation, supports joint health, and aids in cardiovascular function. Essential for active individuals.' },
+    { icon: '☀️', name: 'VITAMIN D3', dose: '2000–4000 IU daily', desc: 'Crucial for testosterone levels, bone density, immune function, and mood. Most active people are deficient especially in India.' },
+    { icon: '💊', name: 'MAGNESIUM', dose: '200–400mg before bed', desc: 'Supports 300+ enzymatic reactions including protein synthesis, muscle contraction, and sleep quality.' },
+    { icon: '🧪', name: 'BCAA', dose: '5–10g during workout', desc: 'Branched-chain amino acids help reduce muscle soreness (DOMS) and prevent muscle catabolism during training.' },
+    { icon: '⚡', name: 'CAFFEINE / PRE-WORKOUT', dose: '150–200mg 30min before', desc: 'Improves focus, endurance, and strength output. Can delay fatigue and improve overall workout performance.' },
+    { icon: '🟡', name: 'MULTIVITAMIN', dose: '1 tablet daily with breakfast', desc: 'Fills nutritional gaps in your diet. Supports immune health, energy metabolism, and general wellbeing.' },
+  ];
+  const goalExtra = goal === 'gain' ? [
+    { icon: '🧱', name: 'CASEIN PROTEIN', dose: '30g before bed', desc: 'Slow-digesting protein that provides a steady stream of amino acids overnight, maximizing muscle protein synthesis while you sleep.' },
+    { icon: '🔺', name: 'ZMA', dose: '1 serving before bed', desc: 'Zinc, Magnesium, and B6 combination that boosts natural testosterone, improves sleep quality, and speeds up recovery.' },
+  ] : [];
+  const allSupps = [...baseSupps, ...goalExtra];
+  document.getElementById('suppGrid').innerHTML = allSupps.map(s => `
+    <div class="supp-card">
+      <div class="supp-icon">${s.icon}</div>
+      <div class="supp-name">${s.name}</div>
+      <div class="supp-dose">📦 ${s.dose}</div>
+      <div class="supp-desc">${s.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ===================== MOTIVATION =====================
+function populateMotivation() {
+  newQuote();
+  const cards = [
+    { icon: '🎯', title: 'SET MICRO-GOALS', text: 'Break your big goal into 2-week milestones. Celebrate every small win — they compound into transformation.' },
+    { icon: '📸', title: 'PROGRESS PHOTOS', text: 'Take weekly photos in the same lighting and pose. Visual change is a powerful motivator, especially when the scale doesn\'t budge.' },
+    { icon: '🤝', title: 'FIND A WORKOUT PARTNER', text: 'Training with someone increases consistency by 65%. Accountability is the most underrated fitness tool.' },
+    { icon: '🎵', title: 'BUILD YOUR PLAYLIST', text: 'A great playlist can increase workout intensity by 15%. Music synchronizes with your movement and reduces perceived effort.' },
+    { icon: '📓', title: 'KEEP A TRAINING LOG', text: 'Write down every workout. Seeing your progress — more weight, more reps — is incredibly motivating and ensures progressive overload.' },
+    { icon: '🏆', title: 'JOIN A CHALLENGE', text: 'Sign up for a 5K, a local sports league, or a 30-day challenge. External goals give your training a concrete purpose.' },
+  ];
+  document.getElementById('motivCards').innerHTML = cards.map(c => `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;transition:transform 0.2s,border-color 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--accent2)'" onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">${c.icon}</div>
+      <div style="font-family:var(--font-display);font-size:1.1rem;letter-spacing:1px;margin-bottom:0.5rem;">${c.title}</div>
+      <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">${c.text}</div>
+    </div>
+  `).join('');
+}
+
+function newQuote() {
+  const q = quotes[quoteIndex % quotes.length];
+  document.getElementById('quoteText').textContent = '"' + q.text + '"';
+  document.getElementById('quoteAuthor').textContent = '— ' + q.author;
+  quoteIndex++;
+}
+
+// ===================== TAB NAVIGATION =====================
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  // Activate matching buttons
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes("'" + tab + "'")) btn.classList.add('active');
+  });
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes("'" + tab + "'")) btn.classList.add('active');
+  });
+  if (tab === 'water') renderWaterGlasses();
+  if (tab === 'progress') populateProgress();
+}
+</script>
+</body>
+</html>
